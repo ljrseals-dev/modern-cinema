@@ -1,5 +1,6 @@
-# game-engine-docs 
-Workspace Modern Cinema
+# Workspace Modern Cinema
+game-engine-docs 
+
 
 A modular C++20 3D game-engine foundation with a headless, deterministic development path. The repository is deliberately documented so offline LLMs and coding agents can continue engineering work without network access or prior conversation history.
 
