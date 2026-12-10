@@ -1,4 +1,4 @@
-# game-engine-docs
+# game-engine-docs Workspace Modern Cinema
 
 A modular C++20 3D game-engine foundation with a headless, deterministic development path. The repository is deliberately documented so offline LLMs and coding agents can continue engineering work without network access or prior conversation history.
 
@@ -28,6 +28,62 @@ The current build includes ten compiled engine modules and a deterministic Null 
 | `engine-mcp` | Model Context Protocol server core (JSON-RPC over newline-delimited messages), schema-validated tools with Read/Write/Execute access control, and a `cinema_*` toolset that lets any MCP client (including local/offline models) build, save/load, and render Modern Cinema scenes with undo | stdio transport only; no HTTP, no authentication, no resources or prompts |
 
 These modules are compiled targets, not merely roadmap labels. The repository also includes independent CTest executables, a 120-frame headless scene integration test with CSV diagnostics, and a headless smoke sample. The sprite test verifies pixel output and lossy Indexed4 character-art conversion.
+
+## What is Modern Cinema?
+
+**Modern Cinema** is the engine’s nine-stage, CPU reference look pipeline for 2.5D lit-pixel scenes. It is not a full real-time game renderer and not a video codec — it is a deliberate, ordered stack that turns procedural parallax plates, point lights, and camera settings into a single cinematic frame (with optional intermediate stage dumps for debugging).
+
+The design target is the kind of image language used in contemporary sci‑fi and industrial films: anamorphic lenses, shallow depth of field, volumetric atmosphere, and film grain — applied to multiplane, pixel-snapped art rather than pure 3D meshes.
+
+<p align="center">
+  <img src="docs/images/cinema_closeup.jpg" alt="Modern Cinema — 85mm anamorphic close-up: face track, rain on helmet, shallow DOF" width="100%" />
+  <br />
+  <em>Close-up language — 85mm anamorphic, face track, rain, volumetric haze, film grain</em>
+</p>
+
+<p align="center">
+  <img src="docs/images/cinema_dolly.jpg" alt="Modern Cinema — 35mm anamorphic dolly through rainy industrial walkway" width="100%" />
+  <br />
+  <em>Dolly language — 35mm anamorphic, wet street reflections, practical lights, atmosphere</em>
+</p>
+
+<p align="center">
+  <img src="docs/images/cinema_crane.jpg" alt="Modern Cinema — 24mm anamorphic crane sweep over canyon and structure" width="100%" />
+  <br />
+  <em>Crane language — 24mm anamorphic, wide establishing, depth layers, long-lens compression feel</em>
+</p>
+
+### Pipeline order (non-negotiable)
+
+Modern Cinema runs a fixed nine-stage stack. Stages are ordered so each transform assumes the previous one has already run:
+
+| # | Stage | Role |
+|---|---|---|
+| 1 | Multiplane parallax | Texel-snapped layers, sky-row atmosphere, depth-scaled zoom |
+| 2 | G-buffer from alpha edges | Normals and depth derived from plate silhouettes |
+| 3 | Deferred lighting | Normal-mapped point lights, soft wrap, high-res shading |
+| 4 | Volumetric fog | Raymarched Henyey–Greenstein scatter (God rays, haze) |
+| 5 | Anamorphic bloom | Horizontal streak bloom + optional lens dirt |
+| 6 | Depth of field | Golden-angle disc blur locked to a focus plane |
+| 7 | System-G warp | Curved-surface projection and virtual-light shading |
+| 8 | Film grain | Low-intensity grain that unifies pixel art and lighting |
+| 9 | Final composite | Output frame (and optional per-stage PPM/PNG dumps) |
+
+Swap adjacent stages and the look breaks: fog before lighting flattens surface bumps; bloom before anamorphic stretch yields a round glow instead of a streak; DOF before bloom prevents bokeh from sampling the glow.
+
+### What the pictures demonstrate
+
+The three frames above are **target language** for the pipeline — the kinds of shots the parameter sheet and camera tools are meant to approximate:
+
+- **Close-up** — long lens, face track, shallow DOF, rain and helmet reflections, dense atmosphere.
+- **Dolly** — mid lens, moving camera through a wet industrial corridor, practical lights, parallax and fog reinforcing depth.
+- **Crane** — wide anamorphic establishing shot, layered depth (foreground ridges, mid structure, distant peaks), atmospheric perspective, long-lens compression feel even at 24mm.
+
+In this repository those looks are driven by **procedural plates** (not film plates) and a **CPU reference** of the nine stages. GPU shader ports (HLSL / GLSL / WGSL) are the planned next step so the same math can run in real time; the CPU path remains the ground truth for validation.
+
+### How agents drive it
+
+`engine-mcp` exposes the same pipeline as MCP tools (`cinema_set_layer`, `cinema_set_light`, `cinema_set_camera`, `cinema_set_param`, `cinema_render`, plus save/load). An agent can build a scene, reject out-of-range values, undo, save a JSON “map,” and get back a PNG of any stage — including the kinds of cinematic framing suggested above. Details: [docs/MCP.md](docs/MCP.md) and [docs/CINEMA.md](docs/CINEMA.md).
 
 ## Build and test
 
