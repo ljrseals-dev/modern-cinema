@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    { "name": "debug", "displayName": "Debug", "generator": "Ninja", "binaryDir": "${sourceDir}/build/debug", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "ENGINE_BUILD_TESTS": "ON", "ENGINE_BUILD_SAMPLES": "ON" } },
+    { "name": "debug-sanitized", "displayName": "Debug with ASan and UBSan", "inherits": "debug", "binaryDir": "${sourceDir}/build/debug-sanitized", "cacheVariables": { "ENGINE_ENABLE_ASAN": "ON", "ENGINE_ENABLE_UBSAN": "ON" } },
+    { "name": "release", "displayName": "Release", "generator": "Ninja", "binaryDir": "${sourceDir}/build/release", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "ENGINE_BUILD_TESTS": "ON", "ENGINE_BUILD_SAMPLES": "ON" } }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "debug-sanitized", "configurePreset": "debug-sanitized" },
+    { "name": "release", "configurePreset": "release" }
+  ],
+  "testPresets": [
+    { "name": "debug", "configurePreset": "debug", "output": { "outputOnFailure": true } },
+    { "name": "debug-sanitized", "configurePreset": "debug-sanitized", "output": { "outputOnFailure": true } },
+    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } }
+  ]
+}

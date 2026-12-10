@@ -1,0 +1,82 @@
+# llms.txt – Machine-readable index for offline LLMs
+
+name: Engine Workspace
+description: Modular C++20 3D game-engine foundation with an offline LLM/coding-agent hardening contract
+language: C++20
+build: CMake 3.20+; CMake Presets require 3.21+
+objective: Enable safe, verifiable continuation of engine development by offline LLMs and coding agents
+agent_role: Development-time only; no runtime LLM dependency is implied
+runtime: Headless-capable; deterministic Null RHI backend
+coordinate_system: right-handed Y-up
+matrix_layout: column-major
+depth_range: [0,1]
+license: MIT
+
+# Required reading order
+AGENTS.md
+docs/ARCHITECTURE.md
+docs/HEURISTICS.md
+docs/IMPLEMENTATION_STATUS.md
+README.md
+
+# Build and configuration
+CMakeLists.txt
+CMakePresets.json
+docs/BUILD_CONFIGURATION.md
+.github/workflows/engine-build.yml
+.github/workflows/readme-validation.yml
+
+# Core module contracts
+engine-core/include/engine/core/math.hpp
+engine-core/include/engine/core/allocator.hpp
+engine-core/include/engine/core/job_system.hpp
+engine-core/include/engine/core/clock.hpp
+engine-ecs/include/engine/ecs/entity.hpp
+engine-ecs/include/engine/ecs/registry.hpp
+engine-ecs/include/engine/ecs/transform.hpp
+
+# Implemented module APIs
+engine-rhi/include/engine/rhi/rhi.hpp
+engine-renderer/include/engine/renderer/renderer.hpp
+engine-physics/include/engine/physics/physics.hpp
+engine-assets/include/engine/assets/assets.hpp
+engine-editor/include/engine/editor/editor.hpp
+engine-sprites/include/engine/sprites/sprite.hpp
+engine-cinema/include/engine/cinema/cinema.hpp
+docs/CINEMA.md
+engine-mcp/include/engine/mcp/server.hpp
+engine-mcp/include/engine/mcp/cinema_tools.hpp
+docs/MCP.md
+
+# Tests that must stay green
+tests/test_math.cpp
+tests/test_allocator.cpp
+tests/test_ecs.cpp
+tests/test_modules.cpp
+tests/test_sprites.cpp
+tests/test_cinema.cpp
+samples/cinema_scene.cpp
+tests/test_mcp.cpp
+samples/mcp_server.cpp
+samples/scene_integration.cpp
+
+# Current implementation boundary
+- All eight engine modules are compiled CMake targets.
+- RHI currently has only the deterministic Null backend.
+- Renderer submission is headless; no visible GPU-rendered frame is implemented.
+- Physics has AABB/BVH broad-phase queries and basic integration, not a full solver.
+- Assets support validated versioned binary mesh serialization, not interchange import/export.
+- Editor is a state/model layer, not a graphical editor application.
+- Sprites support RGBA/Indexed4 CPU compositing, palette cycling and lossy character-art baking; no GPU sprite backend is implemented.
+- The 120-frame headless scene integration test verifies ECS/physics/render-graph/Null-RHI flow and emits diagnostic CSV telemetry; this is not a runtime telemetry subsystem.
+- No runtime LLM/model connector is part of the current engine implementation.
+
+# Agent hardening requirements
+- Read AGENTS.md, docs/ARCHITECTURE.md, docs/HEURISTICS.md, public headers, and corresponding tests before editing.
+- No stubs, placeholder implementations, or // TODO.
+- No unsupported claims: distinguish written, built, tested, and not run.
+- Keep runtime operation offline; no telemetry, analytics SDKs, or network calls.
+- Do not add heavy dependencies without explicit architecture and license review.
+- Preserve right-handed Y-up coordinates, column-major matrices, and [0,1] depth.
+- Add tests for behavior, boundaries, malformed input, and failure paths.
+- Update this index and implementation status when repository facts change.
